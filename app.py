@@ -2,6 +2,9 @@ import streamlit as st
 import pandas as pd
 import altair as alt
 
+from langchain_openai import ChatOpenAI
+from langchain.prompts import PromptTemplate
+
 # --- Page Setup ---
 st.set_page_config(page_title="National Park Visitors", layout="wide")
 
@@ -83,3 +86,40 @@ elif page == "Park Trends Over Time":
 
     st.altair_chart(line_chart)
     st.dataframe(trend_df)
+
+# Chat with the Data
+
+llm = ChatOpenAI(temperature=1, model="gpt-5-mini")
+
+st.title("Chat With Your Data")
+
+# Initialize chat history
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+
+# Display chat messages from history on app rerun
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+query = st.chat_input("Ask a question about park visitors")
+
+if query:
+    with st.chat_message("user"):
+        st.markdown(query)
+    st.session_state.messages.append({"role": "user", "content": query})
+    context = filtered_df.head(500).to_csv(index=False)
+    prompt = PromptTemplate.from_template("""
+You are a helpful assistant that answers questions about national park visitors.
+Use the following data in CSV format:
+{context}
+
+Question: {query}
+Answer:
+""")
+    chain = prompt | llm
+    response = chain.invoke({"context": context, "query": query})
+    with st.chat_message("assistant"):
+        st.markdown(response.content)
+    st.session_state.messages.append({"role": "assistant", "content": response.content})

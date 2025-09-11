@@ -28,13 +28,13 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Or install directly:
+### 4. Add an OPENAI_API_KEY for your environment for the LLM chat
 
 ```bash
-pip install streamlit pandas altair
+export OPENAI_API_KEY=secretkey
 ```
 
-### 4. Run the app
+### 5. Run the app
 
 ```bash
 streamlit run app.py
